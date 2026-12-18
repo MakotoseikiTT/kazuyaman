@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KAZUYAMAN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    /* Tailwind CDNを使わず、純粋なCSSでレスポンシブ＆レトロアーケードUIを構築 */
+    :root {
+      --bg-dark: #0f172a;
+      --panel-bg: #1e293b;
+      --border-slate: #475569;
+      --border-sub: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-gold: #facc15;
+      --accent-amber: #fbbf24;
+      --accent-red: #ef4444;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      color: var(--text-main);
+      font-family: 'DotGothic16', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 16px;
+      }
+    }
+
+    .font-pixel-en {
+      font-family: 'Press Start 2P', 'DotGothic16', monospace;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 896px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: auto 0;
+    }
+
+    @media (min-width: 640px) {
+      .main-container {
+        gap: 12px;
+      }
+    }
+
+    .arcade-frame {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 3px solid var(--border-slate);
+      box-shadow:
+        0 0 0 3px #090d16,
+        0 12px 30px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+    }
+
+    .hud-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid var(--border-sub);
+      border-radius: 10px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-panel {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .header-panel {
+        padding: 12px 16px;
+      }
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-emoji {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    @media (min-width: 640px) {
+      .brand-emoji {
+        font-size: 24px;
+      }
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      color: #fde047;
+      letter-spacing: 0.06em;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+    }
+
+    @media (min-width: 640px) {
+      .brand-title {
+        font-size: 20px;
+      }
+    }
+
+    .brand-sub {
+      display: none;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    @media (min-width: 768px) {
+      .brand-sub {
+        display: inline-block;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .arcade-btn {
+      transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.08s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .arcade-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .arcade-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .arcade-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .sub-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      background: #334155;
+      color: #f1f5f9;
+      border: 1px solid #64748b;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    @media (min-width: 640px) {
+      .sub-btn {
+        padding: 6px 12px;
+        font-size: 14px;
+      }
+    }
+
+    .mute-btn {
+      color: #fde047;
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .hud-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        font-size: 14px;
+      }
+    }
+
+    .hud-item {
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hud-item-powers {
+      grid-column: span 2;
+      justify-content: space-around;
+      font-size: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .hud-item-powers {
+        grid-column: span 1;
+      }
+    }
+
+    .hud-label {
+      color: var(--text-muted);
+    }
+
+    .val-stage {
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    .val-score {
+      color: #fde047;
+      font-weight: 700;
+    }
+
+    .val-lives {
+      color: #fb7185;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .val-enemies {
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    .val-bombs {
+      color: #fcd34d;
+      margin-left: 2px;
+    }
+
+    .val-fire {
+      color: #fb923c;
+      margin-left: 2px;
+    }
+
+    .val-speed {
+      color: #38bdf8;
+      margin-left: 2px;
+    }
+
+    .status-banner {
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: #fef08a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+    }
+
+    @media (min-width: 640px) {
+      .status-banner {
+        font-size: 14px;
+      }
+    }
+
+    .stage-frame {
+      padding: 8px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+      .stage-frame {
+        padding: 12px;
+      }
+    }
+
+    #canvasWrapper {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      aspect-ratio: 15 / 13;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border-slate);
+      background: #052e16;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.55);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background: #14532d;
+      touch-action: none;
+    }
+
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.86);
+      backdrop-filter: blur(2px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .overlay-content {
+      max-width: 448px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .overlay-content {
+        gap: 16px;
+      }
+    }
+
+    .overlay-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #fde047;
+      font-size: 12px;
+    }
+
+    .overlay-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fde047;
+      letter-spacing: 0.08em;
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+    }
+
+    @media (min-width: 640px) {
+      .overlay-title {
+        font-size: 36px;
+      }
+    }
+
+    .overlay-desc {
+      margin: 0;
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.65;
+    }
+
+    @media (min-width: 640px) {
+      .overlay-desc {
+        font-size: 14px;
+      }
+    }
+
+    .overlay-legend {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-slate);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .overlay-legend {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        font-size: 12px;
+      }
+    }
+
+    .legend-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .legend-icon {
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .legend-sub {
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+
+    .overlay-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .primary-action-btn {
+      padding: 10px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #090d16;
+      border: 2px solid #fef9c3;
+    }
+
+    @media (min-width: 640px) {
+      .primary-action-btn {
+        padding: 12px 28px;
+        font-size: 16px;
+      }
+    }
+
+    .secondary-action-btn {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #64748b;
+    }
+
+    .controls-panel {
+      padding: 10px 12px;
+    }
+
+    @media (min-width: 640px) {
+      .controls-panel {
+        padding: 12px 20px;
+      }
+    }
+
+    .controls-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      max-width: 672px;
+      margin: 0 auto;
+    }
+
+    .dpad-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dpad-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dpad-center {
+      width: 40px;
+      height: 44px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-slate);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    @media (min-width: 640px) {
+      .dpad-center {
+        width: 48px;
+        height: 48px;
+      }
+    }
+
+    .dpad-btn {
+      width: 48px;
+      height: 44px;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 2px solid #64748b;
+      border-radius: 12px;
+      box-shadow: 0 4px 0 #090d16;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.06s ease, background 0.06s ease;
+    }
+
+    @media (min-width: 640px) {
+      .dpad-btn {
+        width: 56px;
+        height: 48px;
+        font-size: 18px;
+      }
+    }
+
+    .dpad-btn.is-pressed,
+    .dpad-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #090d16;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border-color: #bae6fd;
+      color: #090d16;
+    }
+
+    .controls-guide {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      padding: 0 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    @media (min-width: 640px) {
+      .controls-guide {
+        display: flex;
+      }
+    }
+
+    .guide-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kbd-key {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #fef08a;
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    .kbd-bomb {
+      color: #fca5a5;
+    }
+
+    .guide-note {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .bomb-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bomb-btn {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      border: 3px solid #fca5a5;
+      border-radius: 9999px;
+      box-shadow: 0 5px 0 #7f1d1d, 0 0 18px rgba(239, 68, 68, 0.45);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.06s ease, filter 0.08s ease;
+    }
+
+    @media (min-width: 640px) {
+      .bomb-btn {
+        width: 80px;
+        height: 80px;
+      }
+    }
+
+    .bomb-btn.is-pressed,
+    .bomb-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #7f1d1d, 0 0 24px rgba(250, 204, 21, 0.7);
+      filter: brightness(1.15);
+    }
+
+    .bomb-emoji {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    @media (min-width: 640px) {
+      .bomb-emoji {
+        font-size: 24px;
+      }
+    }
+
+    .bomb-label {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    @media (min-width: 640px) {
+      .bomb-label {
+        font-size: 12px;
+      }
+    }
+
+    .bomb-caption {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    @media (min-width: 640px) {
+      .bomb-caption {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <!-- ヘッダー＆ステータスHUD -->
+    <header class="arcade-frame header-panel">
+      <div class="header-top">
+        <div class="brand-group">
+          <span class="brand-emoji" aria-hidden="true">💣</span>
+          <h1 class="font-pixel-en brand-title">KAZUYAMAN</h1>
+          <span class="brand-sub">— ボンバーマン風アクション</span>
+        </div>
+
+        <div class="header-actions">
+          <button
+            id="btnHelpToggle"
+            type="button"
+            class="arcade-btn sub-btn"
+            aria-label="操作説明・ルールを表示"
+          >
+            操作・ルール
+          </button>
+          <button
+            id="btnMuteToggle"
+            type="button"
+            class="arcade-btn sub-btn mute-btn"
+            aria-label="効果音のオンオフ切り替え"
+          >
+            <span id="muteIcon">🔊</span>
+            <span id="muteLabel">音ON</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-grid">
+        <div class="hud-box hud-item">
+          <span class="hud-label">STAGE</span>
+          <span id="hudStage" class="font-pixel-en val-stage">1-1</span>
+        </div>
+        <div class="hud-box hud-item">
+          <span class="hud-label">SCORE</span>
+          <span id="hudScore" class="font-pixel-en val-score">000000</span>
+        </div>
+        <div class="hud-box hud-item">
+          <span class="hud-label">LIFE</span>
+          <span id="hudLives" class="val-lives">♥♥♥</span>
+        </div>
+        <div class="hud-box hud-item">
+          <span class="hud-label">ENEMY</span>
+          <span id="hudEnemies" class="font-pixel-en val-enemies">0</span>
+        </div>
+        <div class="hud-box hud-item hud-item-powers">
+          <span title="爆弾所持数">💣<strong id="hudMaxBombs" class="val-bombs">1</strong></span>
+          <span title="爆風火力">🔥<strong id="hudFirePower" class="val-fire">1</strong></span>
+          <span title="移動速度">👟<strong id="hudSpeedLevel" class="val-speed">1</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- メッセージ通知バー -->
+    <div
+      id="statusBanner"
+      class="hud-box status-banner"
+      role="status"
+      aria-live="polite"
+    >
+      <span id="statusBannerText">スタートボタンを押すか、SPACEキーで冒険を始めよう！</span>
+    </div>
+
+    <!-- ゲームキャンバス領域 -->
+    <main class="arcade-frame stage-frame">
+      <div id="canvasWrapper">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- オーバーレイ画面 -->
+        <div id="overlayScreen" class="overlay-screen">
+          <div id="overlayContent" class="overlay-content">
+            <div class="overlay-badge">RETRO GRID ACTION</div>
+            <h2 id="overlayTitle" class="overlay-title">KAZUYAMAN</h2>
+            <p id="overlayDesc" class="overlay-desc">
+              ソフトブロックを爆破して道を開き、パワーアップを集めながら敵を倒そう！
+              すべての敵を倒すとゴールが出現し、ゴールに入るとステージクリア！
+            </p>
+
+            <div id="overlayLegend" class="overlay-legend">
+              <div class="legend-card">
+                <span class="legend-icon">🔥</span>
+                <span style="color: #fdba74; font-weight: 700;">火力UP</span>
+                <span class="legend-sub">爆風が伸びる</span>
+              </div>
+              <div class="legend-card">
+                <span class="legend-icon">💣</span>
+                <span style="color: #fde047; font-weight: 700;">爆弾UP</span>
+                <span class="legend-sub">同時設置増加</span>
+              </div>
+              <div class="legend-card">
+                <span class="legend-icon">👟</span>
+                <span style="color: #7dd3fc; font-weight: 700;">速度UP</span>
+                <span class="legend-sub">移動が速くなる</span>
+              </div>
+              <div class="legend-card">
+                <span class="legend-icon">🚪</span>
+                <span style="color: #6ee7b7; font-weight: 700;">ゴール</span>
+                <span class="legend-sub">全滅後に進入</span>
+              </div>
+            </div>
+
+            <div class="overlay-buttons">
+              <button
+                id="btnPrimaryAction"
+                type="button"
+                class="arcade-btn primary-action-btn"
+              >
+                ゲームスタート
+              </button>
+              <button
+                id="btnCloseHelp"
+                type="button"
+                class="arcade-btn secondary-action-btn hidden"
+              >
+                ゲームに戻る
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 画面下部の操作エリア -->
+    <section class="arcade-frame controls-panel">
+      <div class="controls-inner">
+        <div class="dpad-group" aria-label="移動方向パッド">
+          <button type="button" data-dir="up" class="dpad-btn" aria-label="上へ移動">▲</button>
+          <div class="dpad-row">
+            <button type="button" data-dir="left" class="dpad-btn" aria-label="左へ移動">◀</button>
+            <div class="dpad-center">MOVE</div>
+            <button type="button" data-dir="right" class="dpad-btn" aria-label="右へ移動">▶</button>
+          </div>
+          <button type="button" data-dir="down" class="dpad-btn" aria-label="下へ移動">▼</button>
+        </div>
+
+        <div class="controls-guide">
+          <div class="guide-line">
+            <kbd class="kbd-key">WASD / ↑↓←→</kbd>
+            <span>移動</span>
+          </div>
+          <div class="guide-line">
+            <kbd class="kbd-key kbd-bomb">SPACE / ENTER</kbd>
+            <span>爆弾設置</span>
+          </div>
+          <p class="guide-note">
+            敵を全滅させて出現する「🚪ゴール」に入ると次のステージへ！
+          </p>
+        </div>
+
+        <div class="bomb-group">
+          <button
+            id="btnBombAction"
+            type="button"
+            class="bomb-btn"
+            aria-label="爆弾を設置"
+          >
+            <span class="bomb-emoji">💣</span>
+            <span class="bomb-label">BOMB</span>
+          </button>
+          <span class="bomb-caption">SPACE / タップ</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * BLAST HERO - ボンバーマン風アクションゲーム
+     * 外部画像ファイル読み込み・外部CSS CDNを使用せず、Canvas直接描画と純CSSで構成。
+     * =========================================================================
+     */
+
+    const COLS = 15;
+    const ROWS = 13;
+    const TILE_EMPTY = 0;
+    const TILE_HARD = 1;
+    const TILE_SOFT = 2;
+
+    const ITEM_NONE = 0;
+    const ITEM_FIRE = 1;
+    const ITEM_BOMB = 2;
+    const ITEM_SPEED = 3;
+
+    const INITIAL_LIVES = 3;
+    const BOMB_FUSE_TIME = 2.4;
+    const EXPLOSION_DURATION = 0.55;
+    const PLAYER_INVULN_TIME = 1.6;
+
+    const MAX_BOMBS_CAP = 7;
+    const MAX_FIRE_CAP = 7;
+    const MAX_SPEED_CAP = 5;
+
+    /**
+     * =========================================================================
+     * ★【ここからがキャラクター差し替え場所です】★
+     * プレイヤーキャラクター（顔のみ・短めの黒髪・笑顔・広めの青みがかったヒゲ剃り跡）を
+     * 外部画像ファイルを使わずに Canvas 上へ直接描画します。
+     * 見た目を調整したいときは、このブロック内だけを編集してください。
+     * =========================================================================
+     */
+    function drawPlayerCharacter(
+      ctx,
+      {
+        x,
+        y,
+        size,
+        tileSize,
+        bounceY = 0,
+        facing = 1,
+        dirX = 0,
+        isPlacingBomb = false,
+        placeAnim = 0
+      }
+    ) {
+      const baseSize = Number.isFinite(size) && size > 0 ? size : tileSize;
+      if (!ctx || !Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(baseSize) || baseSize <= 0) {
+        return;
+      }
+
+      ctx.save();
+      ctx.globalAlpha = 1;
+
+      const resolvedFacing = dirX < 0 ? -1 : dirX > 0 ? 1 : facing < 0 ? -1 : 1;
+      const bombSquashY = isPlacingBomb ? Math.sin(Math.min(1, placeAnim) * Math.PI) * (baseSize * 0.08) : 0;
+      const bombStretchX = isPlacingBomb ? Math.sin(Math.min(1, placeAnim) * Math.PI) * (baseSize * 0.05) : 0;
+
+      // 足元（顔の下端）の接地影
+      const shadowCx = x + baseSize * 0.5;
+      const shadowCy = y + baseSize * 0.9;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.beginPath();
+      ctx.ellipse(shadowCx, shadowCy, baseSize * 0.28, baseSize * 0.075, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 顔全体の中心（少し上めに配置して下の影とバランスを取る）
+      const centerX = x + baseSize * 0.5;
+      const centerY = y + baseSize * 0.48 + bounceY + bombSquashY;
+
+      ctx.translate(centerX, centerY);
+      ctx.scale(resolvedFacing * (1 + bombStretchX / Math.max(1, baseSize)), 1 - bombSquashY / Math.max(1, baseSize));
+
+      const r = baseSize * 0.39;
+      const outlineWidth = Math.max(1.6, baseSize * 0.052);
+
+      // 1. 顔のベース（肌色・やや縦長のフェイスライン）
+      ctx.fillStyle = '#f6c8a3';
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.06, r * 0.88, r * 1.02, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 耳の左右の膨らみ
+      ctx.fillStyle = '#eab48c';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.9, r * 0.14, r * 0.16, r * 0.28, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.9, r * 0.14, r * 0.16, r * 0.28, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = outlineWidth * 0.85;
+      ctx.strokeStyle = '#1d1816';
+      ctx.stroke();
+
+      // 2. 広めの青みがかったヒゲ剃り跡（頬の下部〜あご先・口周りまで広く）
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.06, r * 0.86, r * 1.0, 0, 0, Math.PI * 2);
+      ctx.clip();
+
+      // 頬下部〜あご・口周りの広範囲シェービングシャドウ
+      ctx.fillStyle = 'rgba(104, 128, 168, 0.54)';
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.52, r * 0.88, r * 0.56, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 口元〜あご下にかけて少し濃い青みレイヤー
+      ctx.fillStyle = 'rgba(84, 110, 152, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.68, r * 0.62, r * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 3. 顔の外枠ライン
+      ctx.lineWidth = outlineWidth;
+      ctx.strokeStyle = '#1d1816';
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.06, r * 0.88, r * 1.02, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 4. 短めの黒髪（自然な前髪・サイド）
+      ctx.fillStyle = '#231c19';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.92, r * 0.02);
+      ctx.quadraticCurveTo(-r * 0.98, -r * 0.98, 0, -r * 1.02);
+      ctx.quadraticCurveTo(r * 0.98, -r * 0.98, r * 0.92, r * 0.02);
+      ctx.lineTo(r * 0.74, -r * 0.24);
+      ctx.lineTo(r * 0.52, -r * 0.52);
+      ctx.lineTo(r * 0.26, -r * 0.22);
+      ctx.lineTo(0.02 * r, -r * 0.54);
+      ctx.lineTo(-r * 0.24, -r * 0.26);
+      ctx.lineTo(-r * 0.52, -r * 0.48);
+      ctx.lineTo(-r * 0.76, -r * 0.22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = outlineWidth * 0.85;
+      ctx.strokeStyle = '#14100f';
+      ctx.stroke();
+
+      // 髪の subtle なハイライト
+      ctx.fillStyle = 'rgba(120, 113, 108, 0.32)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.28, -r * 0.68, r * 0.34, r * 0.13, -0.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 5. 眉・目・鼻・笑顔
+      ctx.strokeStyle = '#1d1816';
+      ctx.lineWidth = Math.max(1.6, baseSize * 0.045);
+      ctx.lineCap = 'round';
+
+      // 眉
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.56, -r * 0.22);
+      ctx.lineTo(-r * 0.22, -r * 0.25);
+      ctx.moveTo(r * 0.22, -r * 0.25);
+      ctx.lineTo(r * 0.56, -r * 0.22);
+      ctx.stroke();
+
+      // 目（白目＋黒目＋ハイライト）
+      const eyeY = -r * 0.02;
+      const leftEyeX = -r * 0.38;
+      const rightEyeX = r * 0.38;
+      const eyeRx = Math.max(2.2, r * 0.18);
+      const eyeRy = Math.max(1.8, r * 0.14);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(leftEyeX, eyeY, eyeRx, eyeRy, 0, 0, Math.PI * 2);
+      ctx.ellipse(rightEyeX, eyeY, eyeRx, eyeRy, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#14100f';
+      const pupilR = Math.max(1.4, r * 0.1);
+      ctx.beginPath();
+      ctx.arc(leftEyeX + r * 0.03, eyeY, pupilR, 0, Math.PI * 2);
+      ctx.arc(rightEyeX + r * 0.03, eyeY, pupilR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 鼻筋のやさしい影
+      ctx.strokeStyle = 'rgba(166, 108, 78, 0.68)';
+      ctx.lineWidth = Math.max(1.2, baseSize * 0.032);
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.08);
+      ctx.lineTo(-r * 0.04, r * 0.18);
+      ctx.lineTo(r * 0.08, r * 0.2);
+      ctx.stroke();
+
+      // 笑顔の口元
+      ctx.strokeStyle = '#1d1816';
+      ctx.lineWidth = Math.max(1.6, baseSize * 0.045);
+      ctx.beginPath();
+      ctx.arc(0, r * 0.28, r * 0.34, 0.16 * Math.PI, 0.84 * Math.PI);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+    /**
+     * =========================================================================
+     * ★【ここまでがキャラクター差し替え場所です】★
+     * =========================================================================
+     */
+
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      ensureContext() {
+        if (this.muted) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      setMuted(mute) {
+        this.muted = Boolean(mute);
+        if (!this.muted) {
+          this.ensureContext();
+        }
+      }
+
+      playTone({ freq = 440, endFreq = null, duration = 0.12, type = 'square', gainVal = 0.08, delay = 0 }) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        try {
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          }
+
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.01);
+        } catch (_) {
+          // 音声エラーは無視
+        }
+      }
+
+      playNoise({ duration = 0.28, gainVal = 0.14, filterFreq = 900, delay = 0 }) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        try {
+          const sampleRate = ctx.sampleRate;
+          const length = Math.max(1, Math.floor(sampleRate * duration));
+          const buffer = ctx.createBuffer(1, length, sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < length; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 1.4);
+          }
+
+          const now = ctx.currentTime + delay;
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(filterFreq, now);
+          filter.frequency.exponentialRampToValueAtTime(140, now + duration);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          src.start(now);
+          src.stop(now + duration + 0.01);
+        } catch (_) {
+          // 無視
+        }
+      }
+
+      placeBomb() {
+        this.playTone({ freq: 260, endFreq: 130, duration: 0.09, type: 'triangle', gainVal: 0.11 });
+      }
+
+      explode() {
+        this.playNoise({ duration: 0.34, gainVal: 0.16, filterFreq: 1100 });
+        this.playTone({ freq: 140, endFreq: 42, duration: 0.26, type: 'sawtooth', gainVal: 0.09 });
+      }
+
+      breakBlock() {
+        this.playTone({ freq: 340, endFreq: 520, duration: 0.06, type: 'square', gainVal: 0.05 });
+      }
+
+      powerup() {
+        this.playTone({ freq: 523.25, duration: 0.08, type: 'square', gainVal: 0.08, delay: 0 });
+        this.playTone({ freq: 659.25, duration: 0.08, type: 'square', gainVal: 0.08, delay: 0.07 });
+        this.playTone({ freq: 783.99, duration: 0.08, type: 'square', gainVal: 0.08, delay: 0.14 });
+        this.playTone({ freq: 1046.5, duration: 0.16, type: 'square', gainVal: 0.09, delay: 0.21 });
+      }
+
+      enemyDefeat() {
+        this.playTone({ freq: 440, endFreq: 880, duration: 0.11, type: 'square', gainVal: 0.08, delay: 0 });
+        this.playTone({ freq: 660, endFreq: 1120, duration: 0.13, type: 'square', gainVal: 0.08, delay: 0.08 });
+      }
+
+      playerHit() {
+        this.playTone({ freq: 320, endFreq: 80, duration: 0.38, type: 'sawtooth', gainVal: 0.11 });
+        this.playNoise({ duration: 0.25, gainVal: 0.1, filterFreq: 600, delay: 0.05 });
+      }
+
+      stageClear() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.1, 0.2, 0.3, 0.45, 0.58];
+        const durs = [0.09, 0.09, 0.09, 0.12, 0.1, 0.26];
+        notes.forEach((n, idx) => {
+          this.playTone({ freq: n, duration: durs[idx], type: 'square', gainVal: 0.085, delay: times[idx] });
+        });
+      }
+
+      gameOver() {
+        const notes = [392.0, 369.99, 349.23, 329.63, 261.63];
+        const times = [0, 0.16, 0.32, 0.48, 0.66];
+        notes.forEach((n, idx) => {
+          this.playTone({
+            freq: n,
+            duration: idx === notes.length - 1 ? 0.4 : 0.14,
+            type: 'triangle',
+            gainVal: 0.1,
+            delay: times[idx]
+          });
+        });
+      }
+    }
+
+    class InputController {
+      constructor(onAction) {
+        this.onAction = onAction;
+        this.keysDown = new Set();
+        this.padDirs = {
+          up: false,
+          down: false,
+          left: false,
+          right: false
+        };
+        this.lastMoveAxis = 'x';
+        this.bindEvents();
+      }
+
+      bindEvents() {
+        window.addEventListener('keydown', (e) => {
+          const code = e.code;
+          if (
+            ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(
+              code
+            )
+          ) {
+            e.preventDefault();
+          }
+
+          const wasPressed = this.keysDown.has(code);
+          this.keysDown.add(code);
+
+          if (code === 'ArrowLeft' || code === 'ArrowRight' || code === 'KeyA' || code === 'KeyD') {
+            this.lastMoveAxis = 'x';
+          } else if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'KeyW' || code === 'KeyS') {
+            this.lastMoveAxis = 'y';
+          }
+
+          if (!wasPressed && (code === 'Space' || code === 'Enter')) {
+            this.onAction();
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          this.keysDown.delete(e.code);
+        });
+
+        window.addEventListener('blur', () => {
+          this.clearAll();
+        });
+
+        document.querySelectorAll('.dpad-btn[data-dir]').forEach((btn) => {
+          const dir = btn.getAttribute('data-dir');
+
+          const press = (ev) => {
+            ev.preventDefault();
+            this.padDirs[dir] = true;
+            if (dir === 'left' || dir === 'right') this.lastMoveAxis = 'x';
+            if (dir === 'up' || dir === 'down') this.lastMoveAxis = 'y';
+            btn.classList.add('is-pressed');
+          };
+
+          const release = (ev) => {
+            ev.preventDefault();
+            this.padDirs[dir] = false;
+            btn.classList.remove('is-pressed');
+          };
+
+          btn.addEventListener('pointerdown', press);
+          btn.addEventListener('pointerup', release);
+          btn.addEventListener('pointercancel', release);
+          btn.addEventListener('pointerleave', (ev) => {
+            if (this.padDirs[dir]) release(ev);
+          });
+        });
+
+        const bombBtn = document.getElementById('btnBombAction');
+        if (bombBtn) {
+          bombBtn.addEventListener('pointerdown', (ev) => {
+            ev.preventDefault();
+            bombBtn.classList.add('is-pressed');
+            this.onAction();
+          });
+          const releaseBomb = (ev) => {
+            ev.preventDefault();
+            bombBtn.classList.remove('is-pressed');
+          };
+          bombBtn.addEventListener('pointerup', releaseBomb);
+          bombBtn.addEventListener('pointercancel', releaseBomb);
+          bombBtn.addEventListener('pointerleave', releaseBomb);
+        }
+      }
+
+      clearAll() {
+        this.keysDown.clear();
+        this.padDirs.up = false;
+        this.padDirs.down = false;
+        this.padDirs.left = false;
+        this.padDirs.right = false;
+        document.querySelectorAll('.dpad-btn.is-pressed').forEach((el) => el.classList.remove('is-pressed'));
+      }
+
+      getMoveVector() {
+        const left = this.keysDown.has('ArrowLeft') || this.keysDown.has('KeyA') || this.padDirs.left;
+        const right = this.keysDown.has('ArrowRight') || this.keysDown.has('KeyD') || this.padDirs.right;
+        const up = this.keysDown.has('ArrowUp') || this.keysDown.has('KeyW') || this.padDirs.up;
+        const down = this.keysDown.has('ArrowDown') || this.keysDown.has('KeyS') || this.padDirs.down;
+
+        const ix = (right ? 1 : 0) - (left ? 1 : 0);
+        const iy = (down ? 1 : 0) - (up ? 1 : 0);
+
+        if (ix !== 0 && iy !== 0) {
+          return this.lastMoveAxis === 'x' ? { dx: ix, dy: 0 } : { dx: 0, dy: iy };
+        }
+        return { dx: ix, dy: iy };
+      }
+    }
+
+    class BombermanGame {
+      constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.wrapper = document.getElementById('canvasWrapper');
+
+        this.sound = new SoundEngine();
+        this.input = new InputController(() => this.handleActionTrigger());
+
+        this.mode = 'title';
+        this.previousModeBeforeHelp = 'title';
+
+        this.stage = 1;
+        this.score = 0;
+        this.lives = INITIAL_LIVES;
+
+        this.playerStats = {
+          maxBombs: 1,
+          firePower: 1,
+          speedLevel: 1
+        };
+
+        this.grid = [];
+        this.items = [];
+        this.goalPos = null;
+        this.goalRevealed = false;
+
+        this.player = null;
+        this.bombs = [];
+        this.explosions = [];
+        this.enemies = [];
+        this.particles = [];
+        this.floatingTexts = [];
+
+        this.stateTimer = 0;
+        this.elapsedTime = 0;
+        this.lastFrameTime = 0;
+
+        this.bindUI();
+        this.resizeCanvas();
+        this.setupStage(1, true);
+        this.updateHUD();
+        this.showOverlay('title');
+
+        window.addEventListener('resize', () => this.resizeCanvas());
+        requestAnimationFrame((ts) => this.loop(ts));
+      }
+
+      bindUI() {
+        document.getElementById('btnPrimaryAction').addEventListener('click', () => {
+          this.sound.ensureContext();
+          if (this.mode === 'title' || this.mode === 'game_over') {
+            this.startNewGame();
+          } else if (this.mode === 'stage_clear') {
+            this.nextStage();
+          } else if (this.mode === 'help') {
+            this.closeHelp();
+          }
+        });
+
+        document.getElementById('btnHelpToggle').addEventListener('click', () => {
+          this.sound.ensureContext();
+          if (this.mode === 'help') {
+            this.closeHelp();
+          } else {
+            this.openHelp();
+          }
+        });
+
+        document.getElementById('btnCloseHelp').addEventListener('click', () => {
+          this.closeHelp();
+        });
+
+        document.getElementById('btnMuteToggle').addEventListener('click', () => {
+          const nextMuted = !this.sound.muted;
+          this.sound.setMuted(nextMuted);
+          document.getElementById('muteIcon').textContent = nextMuted ? '🔇' : '🔊';
+          document.getElementById('muteLabel').textContent = nextMuted ? '音OFF' : '音ON';
+        });
+      }
+
+      openHelp() {
+        if (this.mode === 'help') return;
+        this.previousModeBeforeHelp = this.mode;
+        this.mode = 'help';
+        this.input.clearAll();
+        this.showOverlay('help');
+        this.setBanner('操作方法とルールを確認中です。');
+      }
+
+      closeHelp() {
+        if (this.mode !== 'help') return;
+        const target = this.previousModeBeforeHelp;
+        this.mode = target;
+        if (target === 'playing') {
+          this.hideOverlay();
+          this.setBanner(`ステージ ${this.stage} 攻略中！爆弾でブロックを壊し、敵を倒そう！`);
+        } else {
+          this.showOverlay(target);
+        }
+      }
+
+      handleActionTrigger() {
+        if (this.mode === 'playing') {
+          this.tryPlaceBomb();
+        } else if (this.mode === 'title' || this.mode === 'game_over') {
+          this.startNewGame();
+        } else if (this.mode === 'stage_clear') {
+          this.nextStage();
+        }
+      }
+
+      resizeCanvas() {
+        const rect = this.wrapper.getBoundingClientRect();
+        const width = Math.max(240, Math.floor(rect.width));
+        const height = Math.max(208, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        this.canvas.width = Math.floor(width * dpr);
+        this.canvas.height = Math.floor(height * dpr);
+        this.displayWidth = width;
+        this.displayHeight = height;
+        this.tileSize = Math.max(12, Math.min(width / COLS, height / ROWS));
+        this.offsetX = (width - this.tileSize * COLS) / 2;
+        this.offsetY = (height - this.tileSize * ROWS) / 2;
+      }
+
+      startNewGame() {
+        this.stage = 1;
+        this.score = 0;
+        this.lives = INITIAL_LIVES;
+        this.playerStats = {
+          maxBombs: 1,
+          firePower: 1,
+          speedLevel: 1
+        };
+        this.setupStage(1, false);
+        this.mode = 'playing';
+        this.hideOverlay();
+        this.updateHUD();
+        this.setBanner('ステージ 1 スタート！WASD/矢印キーで移動、SPACE/BOMBボタンで爆弾設置！');
+      }
+
+      nextStage() {
+        this.stage += 1;
+        this.setupStage(this.stage, false);
+        this.mode = 'playing';
+        this.hideOverlay();
+        this.updateHUD();
+        this.setBanner(`ステージ ${this.stage} 開始！敵の数とスピードがアップ！`);
+      }
+
+      setupStage(stageNum, isPreview) {
+        this.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(TILE_EMPTY));
+        this.items = Array.from({ length: ROWS }, () => Array(COLS).fill(ITEM_NONE));
+        this.bombs = [];
+        this.explosions = [];
+        this.enemies = [];
+        this.particles = [];
+        this.floatingTexts = [];
+        this.goalRevealed = false;
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) {
+              this.grid[r][c] = TILE_HARD;
+            } else if (r % 2 === 0 && c % 2 === 0) {
+              this.grid[r][c] = TILE_HARD;
+            }
+          }
+        }
+
+        const safeCells = new Set(['1,1', '2,1', '1,2']);
+        const softDensity = Math.min(0.68, 0.5 + stageNum * 0.03);
+        const softPositions = [];
+
+        for (let r = 1; r < ROWS - 1; r++) {
+          for (let c = 1; c < COLS - 1; c++) {
+            if (this.grid[r][c] !== TILE_EMPTY) continue;
+            if (safeCells.has(`${c},${r}`)) continue;
+
+            if (Math.random() < softDensity) {
+              this.grid[r][c] = TILE_SOFT;
+              softPositions.push({ c, r });
+            }
+          }
+        }
+
+        if (softPositions.length < 12) {
+          for (let r = 1; r < ROWS - 1; r++) {
+            for (let c = 1; c < COLS - 1; c++) {
+              if (this.grid[r][c] === TILE_EMPTY && !safeCells.has(`${c},${r}`)) {
+                this.grid[r][c] = TILE_SOFT;
+                softPositions.push({ c, r });
+                if (softPositions.length >= 14) break;
+              }
+            }
+            if (softPositions.length >= 14) break;
+          }
+        }
+
+        for (let i = softPositions.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [softPositions[i], softPositions[j]] = [softPositions[j], softPositions[i]];
+        }
+
+        const goalCell = softPositions[0] || { c: COLS - 2, r: ROWS - 2 };
+        this.goalPos = { col: goalCell.c, row: goalCell.r };
+
+        const itemCount = Math.min(
+          softPositions.length - 1,
+          Math.max(5, 7 + Math.floor(stageNum * 1.2))
+        );
+        for (let i = 1; i <= itemCount; i++) {
+          const pos = softPositions[i];
+          if (!pos) break;
+          const roll = Math.random();
+          if (roll < 0.38) {
+            this.items[pos.r][pos.c] = ITEM_FIRE;
+          } else if (roll < 0.74) {
+            this.items[pos.r][pos.c] = ITEM_BOMB;
+          } else {
+            this.items[pos.r][pos.c] = ITEM_SPEED;
+          }
+        }
+
+        this.player = {
+          col: 1,
+          row: 1,
+          x: 1.5,
+          y: 1.5,
+          dirX: 0,
+          dirY: 1,
+          facing: 1,
+          invulnTimer: isPreview ? 0 : 1.0,
+          animTimer: 0,
+          placeBombAnim: 0
+        };
+
+        const enemyCount = Math.min(10, 3 + stageNum);
+        const candidateTiles = [];
+        for (let r = 1; r < ROWS - 1; r++) {
+          for (let c = 1; c < COLS - 1; c++) {
+            if (this.grid[r][c] === TILE_EMPTY) {
+              const distFromStart = Math.abs(c - 1) + Math.abs(r - 1);
+              if (distFromStart >= 5) {
+                candidateTiles.push({ c, r });
+              }
+            }
+          }
+        }
+
+        for (let i = candidateTiles.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [candidateTiles[i], candidateTiles[j]] = [candidateTiles[j], candidateTiles[i]];
+        }
+
+        const baseEnemySpeed = Math.min(3.4, 1.55 + (stageNum - 1) * 0.22);
+        for (let i = 0; i < enemyCount; i++) {
+          const spot = candidateTiles[i % Math.max(1, candidateTiles.length)] || { c: COLS - 2, r: ROWS - 2 };
+          const isFastEnemy = stageNum >= 2 && i % 3 === 1;
+          const speed = isFastEnemy ? baseEnemySpeed * 1.28 : baseEnemySpeed;
+          const dirs = [
+            { dx: 1, dy: 0 },
+            { dx: -1, dy: 0 },
+            { dx: 0, dy: 1 },
+            { dx: 0, dy: -1 }
+          ];
+          const initDir = dirs[i % dirs.length];
+
+          this.enemies.push({
+            id: i + 1,
+            col: spot.c,
+            row: spot.r,
+            x: spot.c + 0.5,
+            y: spot.r + 0.5,
+            dirX: initDir.dx,
+            dirY: initDir.dy,
+            speed,
+            isFast: isFastEnemy,
+            decisionCooldown: 0,
+            animTimer: Math.random() * 6
+          });
+        }
+      }
+
+      getPlayerSpeed() {
+        return 3.4 + (this.playerStats.speedLevel - 1) * 0.45;
+      }
+
+      tryPlaceBomb() {
+        if (this.mode !== 'playing' || !this.player) return;
+
+        if (this.bombs.length >= this.playerStats.maxBombs) {
+          this.setBanner(`同時設置できる爆弾は最大 ${this.playerStats.maxBombs} 個です！`);
+          return;
+        }
+
+        const col = Math.floor(this.player.x);
+        const row = Math.floor(this.player.y);
+
+        if (this.bombs.some((b) => b.col === col && b.row === row)) return;
+
+        this.bombs.push({
+          col,
+          row,
+          timer: BOMB_FUSE_TIME,
+          power: this.playerStats.firePower,
+          playerCanPass: true
+        });
+
+        this.player.placeBombAnim = 1;
+        this.sound.placeBomb();
+      }
+
+      detonateBomb(bombIndex) {
+        if (bombIndex < 0 || bombIndex >= this.bombs.length) return;
+        const bomb = this.bombs[bombIndex];
+        this.bombs.splice(bombIndex, 1);
+
+        this.sound.explode();
+        this.spawnParticles(bomb.col + 0.5, bomb.row + 0.5, '#f97316', 10);
+        this.addExplosionCell(bomb.col, bomb.row, true, 'center');
+
+        const directions = [
+          { dx: 0, dy: -1, dir: 'up' },
+          { dx: 0, dy: 1, dir: 'down' },
+          { dx: -1, dy: 0, dir: 'left' },
+          { dx: 1, dy: 0, dir: 'right' }
+        ];
+
+        for (const { dx, dy, dir } of directions) {
+          for (let step = 1; step <= bomb.power; step++) {
+            const nc = bomb.col + dx * step;
+            const nr = bomb.row + dy * step;
+
+            if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) break;
+
+            const tile = this.grid[nr][nc];
+            if (tile === TILE_HARD) break;
+
+            if (tile === TILE_SOFT) {
+              this.grid[nr][nc] = TILE_EMPTY;
+              this.sound.breakBlock();
+              this.addScore(50, nc + 0.5, nr + 0.5, '#fde047');
+              this.spawnParticles(nc + 0.5, nr + 0.5, '#d97706', 8);
+              this.addExplosionCell(nc, nr, false, dir);
+              break;
+            }
+
+            this.addExplosionCell(nc, nr, false, dir);
+
+            const chainedBombIdx = this.bombs.findIndex((b) => b.col === nc && b.row === nr);
+            if (chainedBombIdx !== -1) {
+              this.detonateBomb(chainedBombIdx);
+            }
+          }
+        }
+      }
+
+      addExplosionCell(col, row, isCenter, dir) {
+        const existing = this.explosions.find((ex) => ex.col === col && ex.row === row);
+        if (existing) {
+          existing.timer = EXPLOSION_DURATION;
+          return;
+        }
+        this.explosions.push({
+          col,
+          row,
+          timer: EXPLOSION_DURATION,
+          isCenter,
+          dir
+        });
+
+        if (this.items[row][col] !== ITEM_NONE) {
+          this.items[row][col] = ITEM_NONE;
+        }
+      }
+
+      isTileBlocked(col, row) {
+        if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return true;
+        const tile = this.grid[row][col];
+        if (tile === TILE_HARD || tile === TILE_SOFT) return true;
+        return this.bombs.some((b) => b.col === col && b.row === row && !b.playerCanPass);
+      }
+
+      moveEntityWithCollision(entity, dx, dy, speed, dt, isPlayer) {
+        if (dx === 0 && dy === 0) return false;
+
+        const moveDist = speed * dt;
+        const radius = isPlayer ? 0.28 : 0.32;
+        const cornerAssist = isPlayer ? 0.34 : 0.08;
+
+        const hasObstacleAt = (px, py) => {
+          const checkPoints = [
+            { x: px - radius, y: py - radius },
+            { x: px + radius, y: py - radius },
+            { x: px - radius, y: py + radius },
+            { x: px + radius, y: py + radius }
+          ];
+
+          for (const pt of checkPoints) {
+            const c = Math.floor(pt.x);
+            const r = Math.floor(pt.y);
+            if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
+
+            const tile = this.grid[r][c];
+            if (tile === TILE_HARD || tile === TILE_SOFT) return true;
+
+            for (const b of this.bombs) {
+              if (b.col === c && b.row === r) {
+                if (isPlayer && b.playerCanPass) {
+                  continue;
+                }
+                return true;
+              }
+            }
+          }
+          return false;
+        };
+
+        let moved = false;
+        const candidateX = entity.x + dx * moveDist;
+        const candidateY = entity.y + dy * moveDist;
+
+        if (!hasObstacleAt(candidateX, candidateY)) {
+          entity.x = candidateX;
+          entity.y = candidateY;
+          moved = true;
+        } else if (dx !== 0 && !hasObstacleAt(candidateX, entity.y)) {
+          entity.x = candidateX;
+          moved = true;
+        } else if (dy !== 0 && !hasObstacleAt(entity.x, candidateY)) {
+          entity.y = candidateY;
+          moved = true;
+        } else if (isPlayer) {
+          if (dx !== 0) {
+            const rowCenterY = Math.floor(entity.y) + 0.5;
+            const diffY = rowCenterY - entity.y;
+            if (Math.abs(diffY) > 0.015 && Math.abs(diffY) <= cornerAssist) {
+              const nudgeY = entity.y + Math.sign(diffY) * Math.min(Math.abs(diffY), moveDist * 1.15);
+              if (!hasObstacleAt(entity.x, nudgeY)) {
+                entity.y = nudgeY;
+                moved = true;
+              }
+              if (!hasObstacleAt(candidateX, nudgeY)) {
+                entity.x = candidateX;
+                entity.y = nudgeY;
+                moved = true;
+              }
+            }
+          }
+          if (!moved && dy !== 0) {
+            const colCenterX = Math.floor(entity.x) + 0.5;
+            const diffX = colCenterX - entity.x;
+            if (Math.abs(diffX) > 0.015 && Math.abs(diffX) <= cornerAssist) {
+              const nudgeX = entity.x + Math.sign(diffX) * Math.min(Math.abs(diffX), moveDist * 1.15);
+              if (!hasObstacleAt(nudgeX, entity.y)) {
+                entity.x = nudgeX;
+                moved = true;
+              }
+              if (!hasObstacleAt(nudgeX, candidateY)) {
+                entity.x = nudgeX;
+                entity.y = candidateY;
+                moved = true;
+              }
+            }
+          }
+        }
+
+        if (isPlayer) {
+          for (const b of this.bombs) {
+            if (b.playerCanPass) {
+              const dist = Math.hypot(entity.x - (b.col + 0.5), entity.y - (b.row + 0.5));
+              if (dist >= 0.78) {
+                b.playerCanPass = false;
+              }
+            }
+          }
+        }
+
+        entity.col = Math.floor(entity.x);
+        entity.row = Math.floor(entity.y);
+        return moved;
+      }
+
+      updateEnemies(dt) {
+        const dirs = [
+          { dx: 1, dy: 0 },
+          { dx: -1, dy: 0 },
+          { dx: 0, dy: 1 },
+          { dx: 0, dy: -1 }
+        ];
+
+        for (let i = this.enemies.length - 1; i >= 0; i--) {
+          const enemy = this.enemies[i];
+          enemy.animTimer += dt * (enemy.isFast ? 10 : 7);
+          enemy.decisionCooldown = Math.max(0, enemy.decisionCooldown - dt);
+
+          const centerX = enemy.col + 0.5;
+          const centerY = enemy.row + 0.5;
+          const distToCenter = Math.hypot(enemy.x - centerX, enemy.y - centerY);
+
+          if (distToCenter < 0.12 && enemy.decisionCooldown <= 0) {
+            const availableDirs = dirs.filter((d) => {
+              const nc = enemy.col + d.dx;
+              const nr = enemy.row + d.dy;
+              if (this.isTileBlocked(nc, nr)) return false;
+              const hasDanger = this.explosions.some((ex) => ex.col === nc && ex.row === nr);
+              return !hasDanger;
+            });
+
+            if (availableDirs.length > 0) {
+              const reverseDirs = availableDirs.filter(
+                (d) => !(d.dx === -enemy.dirX && d.dy === -enemy.dirY)
+              );
+              const pool = reverseDirs.length > 0 && Math.random() < 0.82 ? reverseDirs : availableDirs;
+              const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+              enemy.x = centerX;
+              enemy.y = centerY;
+              enemy.dirX = chosen.dx;
+              enemy.dirY = chosen.dy;
+              enemy.decisionCooldown = 0.22;
+            } else {
+              enemy.dirX = -enemy.dirX;
+              enemy.dirY = -enemy.dirY;
+              enemy.decisionCooldown = 0.25;
+            }
+          }
+
+          const moved = this.moveEntityWithCollision(
+            enemy,
+            enemy.dirX,
+            enemy.dirY,
+            enemy.speed,
+            dt,
+            false
+          );
+
+          if (!moved) {
+            const candidates = dirs.filter((d) => !this.isTileBlocked(enemy.col + d.dx, enemy.row + d.dy));
+            if (candidates.length > 0) {
+              const pick = candidates[Math.floor(Math.random() * candidates.length)];
+              enemy.dirX = pick.dx;
+              enemy.dirY = pick.dy;
+            } else {
+              enemy.dirX = -enemy.dirX;
+              enemy.dirY = -enemy.dirY;
+            }
+            enemy.decisionCooldown = 0.18;
+          }
+        }
+      }
+
+      checkExplosionHits() {
+        if (this.explosions.length === 0) return;
+
+        for (let i = this.enemies.length - 1; i >= 0; i--) {
+          const enemy = this.enemies[i];
+          const hit = this.explosions.some((ex) => {
+            const dist = Math.hypot(enemy.x - (ex.col + 0.5), enemy.y - (ex.row + 0.5));
+            return dist < 0.62 || (ex.col === enemy.col && ex.row === enemy.row);
+          });
+
+          if (hit) {
+            const pts = enemy.isFast ? 300 : 150;
+            this.enemies.splice(i, 1);
+            this.sound.enemyDefeat();
+            this.spawnParticles(enemy.x, enemy.y, '#f43f5e', 14);
+            this.addScore(pts, enemy.x, enemy.y, '#4ade80');
+            this.updateHUD();
+
+            if (this.enemies.length === 0 && !this.goalRevealed) {
+              this.goalRevealed = true;
+              this.sound.powerup();
+              this.setBanner('全敵撃破！ゴール（🚪）が出現しました！ゴールへ向かおう！');
+            }
+          }
+        }
+
+        if (this.mode === 'playing' && this.player && this.player.invulnTimer <= 0) {
+          const pHit = this.explosions.some((ex) => {
+            const dist = Math.hypot(this.player.x - (ex.col + 0.5), this.player.y - (ex.row + 0.5));
+            return dist < 0.48;
+          });
+          if (pHit) {
+            this.handlePlayerMiss('爆風に巻き込まれてしまいました！');
+          }
+        }
+      }
+
+      checkPlayerInteractions() {
+        if (this.mode !== 'playing' || !this.player) return;
+
+        if (this.player.invulnTimer <= 0) {
+          for (const enemy of this.enemies) {
+            const dist = Math.hypot(this.player.x - enemy.x, this.player.y - enemy.y);
+            if (dist < 0.58) {
+              this.handlePlayerMiss('敵キャラクターに接触してしまいました！');
+              return;
+            }
+          }
+        }
+
+        const col = Math.floor(this.player.x);
+        const row = Math.floor(this.player.y);
+        if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
+          const item = this.items[row][col];
+          if (item !== ITEM_NONE) {
+            this.items[row][col] = ITEM_NONE;
+            this.sound.powerup();
+            this.spawnParticles(col + 0.5, row + 0.5, '#38bdf8', 10);
+
+            if (item === ITEM_FIRE) {
+              if (this.playerStats.firePower < MAX_FIRE_CAP) {
+                this.playerStats.firePower += 1;
+                this.addFloatingText(col + 0.5, row + 0.3, '火力UP!', '#fb923c');
+              } else {
+                this.addScore(200, col + 0.5, row + 0.3, '#fde047');
+              }
+            } else if (item === ITEM_BOMB) {
+              if (this.playerStats.maxBombs < MAX_BOMBS_CAP) {
+                this.playerStats.maxBombs += 1;
+                this.addFloatingText(col + 0.5, row + 0.3, '爆弾UP!', '#facc15');
+              } else {
+                this.addScore(200, col + 0.5, row + 0.3, '#fde047');
+              }
+            } else if (item === ITEM_SPEED) {
+              if (this.playerStats.speedLevel < MAX_SPEED_CAP) {
+                this.playerStats.speedLevel += 1;
+                this.addFloatingText(col + 0.5, row + 0.3, '速度UP!', '#38bdf8');
+              } else {
+                this.addScore(200, col + 0.5, row + 0.3, '#fde047');
+              }
+            }
+            this.updateHUD();
+          }
+        }
+
+        if (this.goalPos && col === this.goalPos.col && row === this.goalPos.row) {
+          if (this.enemies.length === 0) {
+            this.completeStage();
+          } else if (!this.goalRevealed) {
+            this.setBanner(`ゴールを発見！残りの敵（あと ${this.enemies.length} 体）を倒すとクリアできます！`);
+          }
+        }
+      }
+
+      completeStage() {
+        this.mode = 'stage_clear';
+        this.input.clearAll();
+        this.sound.stageClear();
+        const clearBonus = this.stage * 500;
+        this.score += clearBonus;
+        this.updateHUD();
+        this.setBanner(`ステージ ${this.stage} クリア！ボーナス +${clearBonus} 点獲得！`);
+        this.showOverlay('stage_clear', clearBonus);
+      }
+
+      handlePlayerMiss(reasonText) {
+        this.lives -= 1;
+        this.input.clearAll();
+        this.sound.playerHit();
+        this.spawnParticles(this.player.x, this.player.y, '#ef4444', 18);
+        this.updateHUD();
+
+        if (this.lives <= 0) {
+          this.lives = 0;
+          this.mode = 'game_over';
+          this.updateHUD();
+          this.sound.gameOver();
+          this.setBanner(`ゲームオーバー... 最終スコア: ${this.score}`);
+          this.showOverlay('game_over');
+        } else {
+          this.mode = 'player_hit';
+          this.stateTimer = 1.25;
+          this.setBanner(`${reasonText} 残りライフ: ${this.lives}`);
+        }
+      }
+
+      respawnPlayer() {
+        this.player.x = 1.5;
+        this.player.y = 1.5;
+        this.player.col = 1;
+        this.player.row = 1;
+        this.player.dirX = 0;
+        this.player.dirY = 1;
+        this.player.facing = 1;
+        this.player.invulnTimer = PLAYER_INVULN_TIME;
+        this.player.placeBombAnim = 0;
+        this.bombs = this.bombs.filter((b) => Math.hypot(b.col - 1, b.row - 1) > 1.8);
+      }
+
+      addScore(points, gridX, gridY, color = '#fde047') {
+        this.score += points;
+        this.addFloatingText(gridX, gridY, `+${points}`, color);
+        this.updateHUD();
+      }
+
+      addFloatingText(gridX, gridY, text, color) {
+        this.floatingTexts.push({
+          x: gridX,
+          y: gridY,
+          text,
+          color,
+          life: 0.9
+        });
+      }
+
+      spawnParticles(gridX, gridY, color, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const speed = 1.2 + Math.random() * 2.8;
+          this.particles.push({
+            x: gridX,
+            y: gridY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0.35 + Math.random() * 0.25,
+            maxLife: 0.6,
+            color,
+            size: 3 + Math.random() * 3
+          });
+        }
+      }
+
+      update(dt) {
+        this.elapsedTime += dt;
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.92;
+          p.vy *= 0.92;
+          p.life -= dt;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = this.floatingTexts[i];
+          ft.y -= 0.85 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+        }
+
+        if (this.player && this.player.placeBombAnim > 0) {
+          this.player.placeBombAnim = Math.max(0, this.player.placeBombAnim - dt * 4.5);
+        }
+
+        if (this.mode === 'title') {
+          this.updateEnemies(dt * 0.55);
+          return;
+        }
+
+        if (this.mode === 'player_hit') {
+          this.stateTimer -= dt;
+          if (this.stateTimer <= 0) {
+            this.respawnPlayer();
+            this.mode = 'playing';
+            this.setBanner('復帰しました！爆風に気をつけて進もう！');
+          }
+          return;
+        }
+
+        if (this.mode !== 'playing') return;
+
+        if (this.player.invulnTimer > 0) {
+          this.player.invulnTimer = Math.max(0, this.player.invulnTimer - dt);
+        }
+
+        for (let i = this.bombs.length - 1; i >= 0; i--) {
+          this.bombs[i].timer -= dt;
+          if (this.bombs[i].timer <= 0) {
+            this.detonateBomb(i);
+          }
+        }
+
+        for (let i = this.explosions.length - 1; i >= 0; i--) {
+          this.explosions[i].timer -= dt;
+          if (this.explosions[i].timer <= 0) {
+            this.explosions.splice(i, 1);
+          }
+        }
+
+        const { dx, dy } = this.input.getMoveVector();
+        if (dx !== 0 || dy !== 0) {
+          this.player.dirX = dx;
+          this.player.dirY = dy;
+          if (dx !== 0) {
+            this.player.facing = dx > 0 ? 1 : -1;
+          }
+          const moved = this.moveEntityWithCollision(
+            this.player,
+            dx,
+            dy,
+            this.getPlayerSpeed(),
+            dt,
+            true
+          );
+          if (moved) {
+            this.player.animTimer += dt * 11;
+          }
+        }
+
+        this.updateEnemies(dt);
+        this.checkExplosionHits();
+        this.checkPlayerInteractions();
+      }
+
+      render() {
+        const ctx = this.ctx;
+        const dpr = this.canvas.width / Math.max(1, this.displayWidth);
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = '#071a10';
+        ctx.fillRect(0, 0, this.displayWidth, this.displayHeight);
+
+        const ts = this.tileSize;
+        const ox = this.offsetX;
+        const oy = this.offsetY;
+
+        // 1. 床・ゴール・アイテム・壁ブロックを描画
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const x = ox + c * ts;
+            const y = oy + r * ts;
+
+            const isAlt = (r + c) % 2 === 0;
+            ctx.fillStyle = isAlt ? '#15803d' : '#166534';
+            ctx.fillRect(x, y, ts + 0.5, ts + 0.5);
+
+            const tile = this.grid[r][c];
+            if (this.goalPos && this.goalPos.col === c && this.goalPos.row === r && tile === TILE_EMPTY) {
+              this.drawGoal(ctx, x, y, ts);
+            }
+
+            const item = this.items[r][c];
+            if (item !== ITEM_NONE && tile === TILE_EMPTY) {
+              this.drawItem(ctx, x, y, ts, item);
+            }
+
+            if (tile === TILE_HARD) {
+              this.drawHardBlock(ctx, x, y, ts);
+            } else if (tile === TILE_SOFT) {
+              this.drawSoftBlock(ctx, x, y, ts);
+            }
+          }
+        }
+
+        // 2. 爆弾・爆風を描画
+        for (const bomb of this.bombs) {
+          this.drawBomb(ctx, ox + bomb.col * ts, oy + bomb.row * ts, ts, bomb);
+        }
+
+        for (const ex of this.explosions) {
+          this.drawExplosion(ctx, ox + ex.col * ts, oy + ex.row * ts, ts, ex);
+        }
+
+        // 3. 敵キャラクターを描画
+        for (const enemy of this.enemies) {
+          this.drawEnemy(ctx, ox + (enemy.x - 0.5) * ts, oy + (enemy.y - 0.5) * ts, ts, enemy);
+        }
+
+        // 4. プレイヤーキャラクターを最前面レイヤーで描画
+        if (this.player && this.mode !== 'player_hit' && this.mode !== 'game_over') {
+          const blinkSkip =
+            this.player.invulnTimer > 0 && Math.floor(this.player.invulnTimer * 16) % 2 === 0;
+          if (!blinkSkip) {
+            const moveVec = this.input.getMoveVector();
+            const isMoving =
+              Math.hypot(this.player.x - (this.player.col + 0.5), this.player.y - (this.player.row + 0.5)) > 0.015 ||
+              moveVec.dx !== 0 ||
+              moveVec.dy !== 0;
+
+            const bounceY = isMoving
+              ? -Math.abs(Math.sin(this.player.animTimer)) * (ts * 0.09)
+              : Math.sin(this.elapsedTime * 3.2) * (ts * 0.02);
+
+            drawPlayerCharacter(ctx, {
+              x: ox + (this.player.x - 0.5) * ts,
+              y: oy + (this.player.y - 0.5) * ts,
+              size: ts,
+              tileSize: ts,
+              bounceY,
+              facing: this.player.facing,
+              dirX: this.player.dirX,
+              isPlacingBomb: this.player.placeBombAnim > 0,
+              placeAnim: this.player.placeBombAnim
+            });
+          }
+        }
+
+        // 5. パーティクル・スコア表示を描画
+        for (const p of this.particles) {
+          const alpha = Math.max(0, p.life / p.maxLife);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(ox + p.x * ts - p.size / 2, oy + p.y * ts - p.size / 2, p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+
+        for (const ft of this.floatingTexts) {
+          const alpha = Math.min(1, ft.life * 1.4);
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.font = `bold ${Math.max(11, Math.floor(ts * 0.34))}px "DotGothic16", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#090d16';
+          ctx.fillText(ft.text, ox + ft.x * ts + 1, oy + ft.y * ts + 1);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ox + ft.x * ts, oy + ft.y * ts);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+      }
+
+      drawHardBlock(ctx, x, y, ts) {
+        const pad = 1;
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(x + pad, y + pad, ts - pad * 2, ts - pad * 2);
+
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(x + pad, y + pad, ts - pad * 2, ts * 0.18);
+
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x + pad, y + ts - ts * 0.2, ts - pad * 2, ts * 0.2 - pad);
+
+        ctx.fillStyle = '#94a3b8';
+        const r = Math.max(1.5, ts * 0.06);
+        ctx.beginPath();
+        ctx.arc(x + ts * 0.22, y + ts * 0.32, r, 0, Math.PI * 2);
+        ctx.arc(x + ts * 0.78, y + ts * 0.32, r, 0, Math.PI * 2);
+        ctx.arc(x + ts * 0.22, y + ts * 0.72, r, 0, Math.PI * 2);
+        ctx.arc(x + ts * 0.78, y + ts * 0.72, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawSoftBlock(ctx, x, y, ts) {
+        const pad = Math.max(1.5, ts * 0.04);
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(x + pad, y + pad, ts - pad * 2, ts - pad * 2);
+
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(x + pad + 1, y + pad + 1, ts - (pad + 1) * 2, ts * 0.42);
+
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = Math.max(1, ts * 0.04);
+        ctx.beginPath();
+        ctx.moveTo(x + pad, y + ts * 0.5);
+        ctx.lineTo(x + ts - pad, y + ts * 0.5);
+        ctx.moveTo(x + ts * 0.5, y + pad);
+        ctx.lineTo(x + ts * 0.5, y + ts * 0.5);
+        ctx.moveTo(x + ts * 0.28, y + ts * 0.5);
+        ctx.lineTo(x + ts * 0.28, y + ts - pad);
+        ctx.moveTo(x + ts * 0.75, y + ts * 0.5);
+        ctx.lineTo(x + ts * 0.75, y + ts - pad);
+        ctx.stroke();
+      }
+
+      drawGoal(ctx, x, y, ts) {
+        const unlocked = this.enemies.length === 0;
+        const pulse = 0.85 + Math.sin(this.elapsedTime * 7) * 0.15;
+
+        ctx.save();
+        ctx.fillStyle = unlocked ? '#064e3b' : '#1e293b';
+        ctx.fillRect(x + ts * 0.12, y + ts * 0.12, ts * 0.76, ts * 0.76);
+
+        ctx.strokeStyle = unlocked ? '#34d399' : '#64748b';
+        ctx.lineWidth = Math.max(1.5, ts * 0.06);
+        ctx.strokeRect(x + ts * 0.12, y + ts * 0.12, ts * 0.76, ts * 0.76);
+
+        ctx.font = `bold ${Math.max(14, Math.floor(ts * 0.52))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.globalAlpha = unlocked ? pulse : 0.45;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('🚪', x + ts * 0.5, y + ts * 0.53);
+        ctx.restore();
+      }
+
+      drawItem(ctx, x, y, ts, itemType) {
+        const bob = Math.sin(this.elapsedTime * 6 + x) * (ts * 0.05);
+        const cx = x + ts * 0.5;
+        const cy = y + ts * 0.5 + bob;
+        const r = ts * 0.34;
+
+        let bg = '#1e293b';
+        let border = '#facc15';
+        let icon = '💣';
+
+        if (itemType === ITEM_FIRE) {
+          bg = '#431407';
+          border = '#fb923c';
+          icon = '🔥';
+        } else if (itemType === ITEM_BOMB) {
+          bg = '#422006';
+          border = '#facc15';
+          icon = '💣';
+        } else if (itemType === ITEM_SPEED) {
+          bg = '#082f49';
+          border = '#38bdf8';
+          icon = '👟';
+        }
+
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = border;
+        ctx.lineWidth = Math.max(1.5, ts * 0.05);
+        ctx.stroke();
+
+        ctx.font = `${Math.max(12, Math.floor(ts * 0.45))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(icon, cx, cy + 1);
+      }
+
+      drawBomb(ctx, x, y, ts, bomb) {
+        const urgency = bomb.timer < 0.75 ? 14 : 7;
+        const scale = 1 + Math.sin(this.elapsedTime * urgency) * 0.08;
+        const cx = x + ts * 0.5;
+        const cy = y + ts * 0.52;
+        const radius = ts * 0.33 * scale;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(cx, y + ts * 0.82, radius * 0.85, ts * 0.08, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = bomb.timer < 0.75 ? '#ef4444' : '#1e293b';
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = bomb.timer < 0.75 ? '#f87171' : '#64748b';
+        ctx.lineWidth = Math.max(1.5, ts * 0.045);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.beginPath();
+        ctx.arc(cx - radius * 0.32, cy - radius * 0.32, radius * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+
+        const sparkX = cx + radius * 0.45;
+        const sparkY = cy - radius * 0.75;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = Math.max(1.5, ts * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(cx + radius * 0.2, cy - radius * 0.55);
+        ctx.quadraticCurveTo(sparkX, sparkY - ts * 0.06, sparkX + ts * 0.06, sparkY - ts * 0.02);
+        ctx.stroke();
+
+        ctx.fillStyle = Math.floor(this.elapsedTime * 24) % 2 === 0 ? '#fde047' : '#ef4444';
+        ctx.beginPath();
+        ctx.arc(sparkX + ts * 0.06, sparkY - ts * 0.02, ts * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawExplosion(ctx, x, y, ts, ex) {
+        const ratio = Math.max(0, ex.timer / EXPLOSION_DURATION);
+        const cx = x + ts * 0.5;
+        const cy = y + ts * 0.5;
+        const size = ts * (0.55 + ratio * 0.42);
+
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ratio * 1.4);
+
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(cx - size * 0.5, cy - size * 0.5, size, size);
+
+        const inner = size * 0.56;
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(cx - inner * 0.5, cy - inner * 0.5, inner, inner);
+
+        ctx.restore();
+      }
+
+      drawEnemy(ctx, x, y, ts, enemy) {
+        const wobble = Math.sin(enemy.animTimer) * (ts * 0.05);
+        const cx = x + ts * 0.5;
+        const cy = y + ts * 0.5 + wobble;
+        const r = ts * 0.34;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(cx, y + ts * 0.84, r * 0.82, ts * 0.07, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = enemy.isFast ? '#e11d48' : '#c026d3';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#4c0519';
+        ctx.lineWidth = Math.max(1.5, ts * 0.045);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx - ts * 0.11, cy - ts * 0.03, Math.max(2, ts * 0.07), 0, Math.PI * 2);
+        ctx.arc(cx + ts * 0.11, cy - ts * 0.03, Math.max(2, ts * 0.07), 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath();
+        ctx.arc(
+          cx - ts * 0.11 + enemy.dirX * ts * 0.03,
+          cy - ts * 0.03 + enemy.dirY * ts * 0.03,
+          Math.max(1.2, ts * 0.035),
+          0,
+          Math.PI * 2
+        );
+        ctx.arc(
+          cx + ts * 0.11 + enemy.dirX * ts * 0.03,
+          cy - ts * 0.03 + enemy.dirY * ts * 0.03,
+          Math.max(1.2, ts * 0.035),
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+
+      updateHUD() {
+        document.getElementById('hudStage').textContent = `${this.stage}-1`;
+        document.getElementById('hudScore').textContent = String(this.score).padStart(6, '0');
+        document.getElementById('hudLives').textContent =
+          this.lives > 0 ? '♥'.repeat(this.lives) : '—';
+        document.getElementById('hudEnemies').textContent = String(this.enemies.length);
+        document.getElementById('hudMaxBombs').textContent = String(this.playerStats.maxBombs);
+        document.getElementById('hudFirePower').textContent = String(this.playerStats.firePower);
+        document.getElementById('hudSpeedLevel').textContent = String(this.playerStats.speedLevel);
+      }
+
+      setBanner(text) {
+        const el = document.getElementById('statusBannerText');
+        if (el) el.textContent = text;
+      }
+
+      showOverlay(type, bonusScore = 0) {
+        const overlay = document.getElementById('overlayScreen');
+        const titleEl = document.getElementById('overlayTitle');
+        const descEl = document.getElementById('overlayDesc');
+        const legendEl = document.getElementById('overlayLegend');
+        const primaryBtn = document.getElementById('btnPrimaryAction');
+        const closeHelpBtn = document.getElementById('btnCloseHelp');
+
+        overlay.classList.remove('hidden');
+        closeHelpBtn.classList.add('hidden');
+        legendEl.classList.remove('hidden');
+
+        if (type === 'title') {
+          titleEl.textContent = 'KAZUYAMAN';
+          titleEl.style.color = '#fde047';
+          descEl.textContent =
+            '爆弾でソフトブロックを壊してアイテムを集め、巡回する敵をすべて倒そう！敵全滅後に現れるゴールに入るとステージクリアです。';
+          primaryBtn.textContent = 'ゲームスタート';
+        } else if (type === 'stage_clear') {
+          titleEl.textContent = `STAGE ${this.stage} CLEAR!`;
+          titleEl.style.color = '#6ee7b7';
+          descEl.textContent =
+            `おめでとうございます！ステージクリアボーナス +${bonusScore} 点を獲得しました。次のステージへ進みましょう！`;
+          legendEl.classList.add('hidden');
+          primaryBtn.textContent = `ステージ ${this.stage + 1} へ`;
+        } else if (type === 'game_over') {
+          titleEl.textContent = 'GAME OVER';
+          titleEl.style.color = '#fb7185';
+          descEl.textContent =
+            `到達ステージ: ${this.stage} ／ 最終スコア: ${this.score} 点。リスタートして再挑戦しよう！`;
+          legendEl.classList.add('hidden');
+          primaryBtn.textContent = 'リスタート';
+        } else if (type === 'help') {
+          titleEl.textContent = '操作方法＆ルール';
+          titleEl.style.color = '#7dd3fc';
+          descEl.textContent =
+            '【移動】矢印キー / WASD / 画面左パッド　【爆弾】SPACE / ENTER / 画面右BOMBボタン。硬い壁は爆風を止め、壊せるブロックからアイテムやゴールが出現します。爆風の連鎖誘爆にも注意！';
+          primaryBtn.textContent =
+            this.previousModeBeforeHelp === 'playing' ? '再開する' : 'ゲームスタート';
+          closeHelpBtn.classList.remove('hidden');
+        }
+      }
+
+      hideOverlay() {
+        document.getElementById('overlayScreen').classList.add('hidden');
+      }
+
+      loop(timestamp) {
+        if (!this.lastFrameTime) {
+          this.lastFrameTime = timestamp;
+        }
+        const rawDt = (timestamp - this.lastFrameTime) / 1000;
+        this.lastFrameTime = timestamp;
+        const dt = Math.min(0.05, Math.max(0, rawDt));
+
+        this.update(dt);
+        this.render();
+
+        requestAnimationFrame((ts) => this.loop(ts));
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      new BombermanGame();
+    });
+  </script>
+</body>
+</html>
